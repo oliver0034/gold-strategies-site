@@ -418,6 +418,8 @@ def main():
             missing.append((pathlib.Path("index.html"), "section vidéo #presentation (build-video-presentation.py)"))
         if subprocess.run([sys.executable, str(ROOT / "tools" / "build-app-presentation.py"), "--check"]).returncode:
             missing.append((pathlib.Path("index.html"), "bloc Gold Strategies App #application (build-app-presentation.py)"))
+        if subprocess.run([sys.executable, str(ROOT / "tools" / "build-accueil-anim.py"), "--check"]).returncode:
+            missing.append((pathlib.Path("index.html"), "animations au défilement de l'accueil (build-accueil-anim.py)"))
         if subprocess.run([sys.executable, str(ROOT / "tools" / "build-guide-trading-or.py"), "--check"]).returncode:
             missing.append((pathlib.Path("trading-de-lor/index.html"), "contenu long (build-guide-trading-or.py)"))
         if subprocess.run([sys.executable, str(ROOT / "tools" / "build-guide-prop-firm.py"), "--check"]).returncode:
@@ -454,6 +456,7 @@ def main():
     subprocess.run([sys.executable, str(ROOT / "tools" / "build-preuve-hebdo.py")])
     subprocess.run([sys.executable, str(ROOT / "tools" / "build-video-presentation.py")])
     subprocess.run([sys.executable, str(ROOT / "tools" / "build-app-presentation.py")])
+    subprocess.run([sys.executable, str(ROOT / "tools" / "build-accueil-anim.py")])
     subprocess.run([sys.executable, str(ROOT / "tools" / "build-guide-trading-or.py")])
     subprocess.run([sys.executable, str(ROOT / "tools" / "build-guide-prop-firm.py")])
     subprocess.run([sys.executable, str(ROOT / "tools" / "build-guide-trading-crypto.py")])

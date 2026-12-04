@@ -19,6 +19,7 @@ de départ et le total versé. Une ancienne version écrivait « € » et « 30
 import argparse
 import collections
 import csv
+import math
 import datetime
 import json
 import pathlib
@@ -31,6 +32,8 @@ INDEX = ROOT / "index.html"
 _JOURNAUX = [
     pathlib.Path.home() / "claude" / "gold-strategies" / "trading" / "journal trades" / "journal_master.csv",
     pathlib.Path.home() / "Desktop" / "GOLD STRATEGIES TRADING 2" / "journal trades" / "journal_master.csv",
+    # VPS (Syncthing) : même dossier que ~/claude sur le Mac (ajout du 04/12/2026)
+    pathlib.Path("/root/claude-projets/gold-strategies/trading/journal trades/journal_master.csv"),
 ]
 JOURNAL = next((p for p in _JOURNAUX if p.exists()), _JOURNAUX[0])
 
@@ -141,11 +144,15 @@ def graphique(sem):
             f'<rect class="{cls}" x="{cx - barre_w / 2:.1f}" y="{y:.1f}" width="{barre_w:.1f}" '
             f'height="{h:.1f}" rx="3"><title>{titre}</title></rect>'
         )
-        # étiquette de date, une sur deux masquée en petit écran
-        cls_lbl = "ph-xtick" + ("" if i % 2 == 0 else " ph-xtick-alt")
-        parts.append(
-            f'<text class="{cls_lbl}" x="{cx:.1f}" y="{H - PAD_B + 16:.1f}">{s["lundi"].strftime("%d/%m")}</text>'
-        )
+        # étiquette de date : une date « 18/05 » en 12 px occupe ~40 unités ; au-delà d'une
+        # quinzaine de semaines elles se chevauchaient (04/12/2026). On n'en écrit qu'une sur
+        # « saut », et une sur deux de celles-là est encore masquée en petit écran.
+        saut = max(1, math.ceil(40 / pas))
+        if i % saut == 0:
+            cls_lbl = "ph-xtick" + ("" if (i // saut) % 2 == 0 else " ph-xtick-alt")
+            parts.append(
+                f'<text class="{cls_lbl}" x="{cx:.1f}" y="{H - PAD_B + 16:.1f}">{s["lundi"].strftime("%d/%m")}</text>'
+            )
         # la semaine perdante est nommée : c'est elle qui rend le reste crédible
         if negative:
             parts.append(
