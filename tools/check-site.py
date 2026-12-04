@@ -11,6 +11,7 @@ Vérifie ce qui casse silencieusement en production et qu'un coup d'œil ne ratt
   5. images référencées par l'accueil et l'index du blog présentes sur le disque
   6. ratio des bannières récentes (avertissement seulement)
   7. bannière du dernier article hebdo TITRÉE (OCR macOS : date de l'article + titre et cartes lisibles)
+  8. animations au défilement des pages posées et à jour (tools/build-site-anim.py --check)
 
 Code de sortie 1 si un contrôle bloquant échoue — c'est ce qui arrête le hook pre-push.
 À lancer depuis la racine du site (`refonte/`) : python3 tools/check-site.py
@@ -207,6 +208,17 @@ for page in sorted(ROOT.glob("*/index.html")):
                 "Astro a change le hash. Recopier le bloc hero-bg depuis index.html "
                 "dans les pages .hero-webgl." % (page.parent.name, m.group(1))
             )
+
+# --- 8. animations au défilement des pages (build-site-anim.py) ----------------
+_manque = [a for a in ("assets/site-anim.css", "assets/site-anim.js") if not (ROOT / a).exists()]
+for asset in _manque:
+    errors.append("fichier manquant : %s" % asset)
+if not _manque:
+    _r = subprocess.run([sys.executable, str(ROOT / "tools" / "build-site-anim.py"), "--check"],
+                        capture_output=True, text=True)
+    if _r.returncode:
+        errors.append("animations des pages absentes ou périmées : %s\n    → python3 tools/build-site-anim.py, puis committer"
+                      % (_r.stdout.strip().splitlines() or ["?"])[0])
 
 # --- rapport ------------------------------------------------------------------
 for w in warnings:

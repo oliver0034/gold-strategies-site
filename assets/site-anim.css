@@ -1,0 +1,39 @@
+/* Pages du site (hors accueil, blog, analyses) — animations au défilement (04/12/2026).
+   Ajoutées PAR-DESSUS les pages existantes : aucun texte, aucune section ne change.
+   Tout est préfixé .gsa- ou conditionné à html.gsa-on (posée par site-anim.js une fois GSAP chargé),
+   donc sans JS, si le module ne charge pas, ou avec « réduire les animations », la page reste
+   exactement l'actuelle. */
+
+/* 1 · Fil conducteur : fine ligne or à gauche, qui se remplit avec la progression */
+.gsa-fil { display: none; }
+.gsa-on .gsa-fil {
+  display: block; position: fixed; left: 0; top: 0; bottom: 0; width: 2px; z-index: 60;
+  background: rgba(212, 162, 76, .10); pointer-events: none;
+}
+.gsa-fil i {
+  position: absolute; inset: 0; transform-origin: 0 0; transform: scaleY(0);
+  background: linear-gradient(180deg, rgba(212,162,76,.15), #d4a24c 70%, #f3d58a);
+}
+@media (max-width: 767px) { .gsa-on .gsa-fil { display: none; } }
+
+/* 2 · Titres de section : filet or qui se trace sous le titre (hors flux : aucun décalage) */
+.gsa-on h2.gsa-h2 { position: relative; }
+.gsa-on h2.gsa-h2::after {
+  content: ""; position: absolute; left: 0; bottom: -6px; width: 64px; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, #d4a24c, rgba(212,162,76,0));
+  transform: scaleX(var(--gsa-l, 0)); transform-origin: 0 50%;
+}
+
+/* 3 · Étapes : la carte qui entre à l'écran s'allume */
+.gsa-on .mcard.gsa-step { transition: border-color .5s, background .5s, box-shadow .5s; }
+.gsa-on .mcard.gsa-lit { border-color: var(--gold); background: var(--ink-3); box-shadow: 0 18px 40px -26px #000; }
+.gsa-on .mcard.gsa-lit .mbar { transform: scaleX(1); }
+
+/* 4 · Colonnes qui glissent de côté : rien ne doit dépasser de la largeur de l'écran */
+.gsa-on section.gsa-clip { overflow-x: clip; }
+
+/* Impression / enregistrement en PDF : rien ne reste caché par une animation (le défilement n'a pas eu lieu) */
+@media print {
+  .gsa-on .gsa-cache { opacity: 1 !important; transform: none !important; translate: none !important; clip-path: none !important; }
+  .gsa-fil { display: none !important; }
+}

@@ -420,6 +420,8 @@ def main():
             missing.append((pathlib.Path("index.html"), "bloc Gold Strategies App #application (build-app-presentation.py)"))
         if subprocess.run([sys.executable, str(ROOT / "tools" / "build-accueil-anim.py"), "--check"]).returncode:
             missing.append((pathlib.Path("index.html"), "animations au défilement de l'accueil (build-accueil-anim.py)"))
+        if subprocess.run([sys.executable, str(ROOT / "tools" / "build-site-anim.py"), "--check"]).returncode:
+            missing.append((pathlib.Path("."), "animations au défilement des pages (build-site-anim.py)"))
         if subprocess.run([sys.executable, str(ROOT / "tools" / "build-guide-trading-or.py"), "--check"]).returncode:
             missing.append((pathlib.Path("trading-de-lor/index.html"), "contenu long (build-guide-trading-or.py)"))
         if subprocess.run([sys.executable, str(ROOT / "tools" / "build-guide-prop-firm.py"), "--check"]).returncode:
@@ -465,6 +467,11 @@ def main():
     touched = [p for p in pages if apply(p)]
     for p in touched:
         print("patché :", p.relative_to(ROOT))
+    # Animations au défilement des pages (hors accueil, blog, analyses) : posées en tout dernier,
+    # après les build-guide-* (qui réécrivent le contenu) et après apply() ci-dessus. Un échec se voit.
+    if subprocess.run([sys.executable, str(ROOT / "tools" / "build-site-anim.py")]).returncode:
+        print("✗ build-site-anim.py a échoué : animations des pages non posées")
+        return 1
     if touched:
         print("%d page(s) réparée(s) sur %d — à committer." % (len(touched), len(pages)))
     else:
