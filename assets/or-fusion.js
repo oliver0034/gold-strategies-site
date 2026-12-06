@@ -160,7 +160,7 @@
      par secteur qui glissent dans le temps, atténués avec la distance. */
   var FS = [
     'precision mediump float;',
-    'uniform vec2 r;uniform float t;uniform vec2 m;uniform vec3 cA,cB,cC;uniform float ray,amp;',
+    'uniform vec2 r;uniform float t;uniform vec2 m;uniform vec3 cA,cB,cC;uniform float ray,amp,e;',
     'float h(float n){return fract(sin(n*91.345)*47453.21);}',
     'float secteur(float a,float k,float v){float x=a*k+t*v;float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}',
     'void main(){',
@@ -169,10 +169,10 @@
     ' for(int i=0;i<8;i++){float k=float(i)+1.;',
     '  q+=amp*vec2(sin(q.y*k*1.9+t*.7+k*1.7),sin(q.x*k*1.6-t*.6+k*2.9))/k;}',
     ' float ph=q.x*3.1-q.y*2.4+t*.35;vec3 dec=vec3(0.,.04,.1);',
-    ' vec3 sb=sin(ph+dec)/.24;vec3 bande=exp(-sb*sb);',
+    ' vec3 sn=sin(ph+dec)/.24;vec3 fin=exp(-sn*sn);vec3 sb=sin(ph+dec)/(.24+.32*e);vec3 bande=exp(-sb*sb);',
     ' float fond=.5+.5*sin(ph*.5+q.y*.7);float sf=sin(ph*1.9+q.x)/.18;float fil=exp(-sf*sf);',
-    ' vec3 metal=cA*.22*fond+cB*bande*.85+cC*fil*.35+vec3(.85,.9,1.)*pow(bande.g*bande.b,3.)*.55;',
-    ' metal*=.55+.45*smoothstep(1.5,.2,length(p));',
+    ' vec3 metal=cA*(.22+.3*e)*fond+cB*.12*e*fond+cB*bande*(.85+.25*e)+cC*pow(fin.r,2.)*.25*e+cC*fil*.35+vec3(.85,.9,1.)*pow(fin.g*fin.b,3.)*(.55+.35*e);',
+    ' metal*=mix(.55+.45*smoothstep(1.5,.2,length(p)),1.,.4*e);metal=mix(vec3(dot(metal,vec3(.3,.59,.11))),metal,1.+.35*e);',
     ' vec2 o=vec2(.5+(m.x-.5)*.25,1.18);vec2 dv=vec2((u.x-o.x)*r.x/r.y,u.y-o.y);',
     ' float a=atan(dv.x,-dv.y);float dist=length(dv);',
     ' float f=secteur(a,9.,.25)*.6+secteur(a,23.,-.4)*.4;',
@@ -183,7 +183,8 @@
   ].join('\n');
   FX.definir('or-fusion', function (canvas, o) {
     var gl, pr, U = {}, perdu = false;
-    var rayOn = o.rayons !== '0' && o.rayons !== 'non';
+    var rayOn = ['0', 'non', 'false'].indexOf(String(o.rayons)) < 0;
+    var res = parseFloat(o.resolution); res = res > 0 && res <= 1 ? res : 1; /* data-fx-resolution : fraction de la taille affichée (0.5 = 4x moins de pixels) */
     var tactile = w.matchMedia && w.matchMedia('(hover: none)').matches;
     var souris = { x: .5, y: .5 }, cible = { x: .5, y: .5 };
     function comp(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; }
@@ -198,11 +199,12 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
       var loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      ['r', 't', 'm', 'cA', 'cB', 'cC', 'ray', 'amp'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+      ['r', 't', 'm', 'cA', 'cB', 'cC', 'ray', 'amp', 'e'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
       var c = FX.couleurs(canvas).map(rgbL);
       gl.uniform3fv(U.cA, c[0]); gl.uniform3fv(U.cB, c[1]); gl.uniform3fv(U.cC, c[2]);
       gl.uniform1f(U.ray, rayOn ? 1 : 0);
       gl.uniform1f(U.amp, parseFloat(FX.css(canvas, '--fx-or-fusion-amplitude', '0.55')) || .55);
+      var ec = parseFloat(FX.css(canvas, '--fx-or-fusion-eclat', '0')); gl.uniform1f(U.e, ec > 0 ? Math.min(ec, 1.5) : 0); /* --fx-or-fusion-eclat : 0 = rendu d'origine, 1 = nappes larges et lumineuses */
       return true;
     }
     function image(t) {
@@ -213,9 +215,9 @@
     }
     if (!init()) { canvas.classList.add('fx-repli'); return {}; }
     var tc = 3;
-    var cv = FX.canvas(canvas, function () { if (!perdu) { gl.viewport(0, 0, canvas.width, canvas.height); image(tc); } }, o.resolution > 0 && o.resolution <= 1 ? o.resolution : 1);
+    var cv = FX.canvas(canvas, function () { if (!perdu) { gl.viewport(0, 0, canvas.width, canvas.height); image(tc); } }, res);
     function onMove(e) { var b = canvas.getBoundingClientRect(); if (!b.width) return; cible.x = Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)); cible.y = Math.min(1, Math.max(0, 1 - (e.clientY - b.top) / b.height)); }
-    var suivre = !tactile && o.souris !== '0';
+    var suivre = !tactile && ['0', 'non', 'false'].indexOf(String(o.souris)) < 0;
     if (suivre) w.addEventListener('pointermove', onMove, { passive: true });
     function onLost(e) { e.preventDefault(); perdu = true; }
     function onRestored() { perdu = false; if (!init()) canvas.classList.add('fx-repli'); else { gl.viewport(0, 0, canvas.width, canvas.height); image(tc); } }
