@@ -105,7 +105,12 @@ if len(versions) > 1:
 # --- 3. sitemap ↔ dossiers blog ----------------------------------------------
 sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
 in_sitemap = set(re.findall(r'gold-strategies\.com/blog/([^/<]+)/', sitemap))
-on_disk = {d.name for d in (ROOT / "blog").iterdir() if d.is_dir() and (d / "index.html").exists()}
+all_disk = {d.name for d in (ROOT / "blog").iterdir() if d.is_dir() and (d / "index.html").exists()}
+# Articles en noindex (tri du 08/12/2026) : volontairement hors du sitemap.
+noindex = {s for s in all_disk if 'name="robots" content="noindex' in (ROOT / "blog" / s / "index.html").read_text(encoding="utf-8")}
+on_disk = all_disk - noindex
+for slug in sorted(noindex & in_sitemap):
+    errors.append("article en noindex présent dans le sitemap : blog/%s/" % slug)
 for slug in sorted(on_disk - in_sitemap):
     errors.append("article absent du sitemap : blog/%s/" % slug)
 for slug in sorted(in_sitemap - on_disk):
