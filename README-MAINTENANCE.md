@@ -143,6 +143,31 @@ Pages Astro : `apply-fixes.py` (`fix_nav_app`, `fix_footer_app`) remet bouton et
 rebuild. Pages legacy : posés une fois dans leur HTML ; une nouvelle page legacy copiée d'une page
 existante les hérite.
 
+### 3 quater. FAQ et schéma FAQPage (15/12/2026)
+
+Décision d'Olivier du 15/12/2026 : des FAQ sur les pages, rédigées pour être reprises par les
+moteurs IA, **avec** leur schéma `FAQPage` — la convention « pas de FAQPage » est levée (hors
+articles du blog, voir § 4). Règles de rédaction : réponse autoportante dès la première phrase,
+première personne, aucune promesse de gain ni conseil personnalisé, uniquement des faits publiés
+ailleurs sur le site (prix, horaires, offres : à relire quand ils changent).
+
+`tools/build-faq.py` (appelé et contrôlé par `apply-fixes.py`) :
+
+- **génère le schéma `FAQPage` depuis la FAQ visible** (`<details>` + `<summary>`, balisage
+  Astro ou legacy) de toutes les pages indexables hors blog, entre les marqueurs `FAQ-SCHEMA`,
+  avant le premier JSON-LD de l'en-tête. Ajouter ou modifier une question visible, puis relancer
+  le script : le schéma suit. Ne jamais éditer le bloc à la main ;
+- laisse en place un `FAQPage` déjà posé hors marqueurs (pages Astro dont le build l'inclut,
+  `/xauusd/`) et **signale** s'il ne correspond plus à la FAQ visible ;
+- pose les FAQ des pages Astro qui n'en avaient pas (`a-propos`, `analyses`, table
+  `BLOCS_ASTRO`) entre les marqueurs `FAQ-BLOC`, avant la section d'appel final. Les FAQ des
+  pages legacy (`application`, `guides`…) sont écrites directement dans leur HTML.
+
+```bash
+python3 tools/build-faq.py           # pose / met à jour
+python3 tools/build-faq.py --check   # code 1 s'il reste quelque chose à faire
+```
+
 ### 4. Section « preuve hebdomadaire » de l'accueil (`#preuve`)
 
 Ajoutée le 18/08/2026 en **3ᵉ position** de la page d'accueil, juste après « Le constat ».
@@ -221,7 +246,9 @@ ne pas oublier un seul de ces points :
    (viser < 300 Ko, **ratio 40/21** pour ne pas être rognée)
 
 La bannière contient le titre → le `h1` de l'article doit être `class="sr-only"`.
-Pas de schéma `FAQPage` (convention du site).
+Schéma `FAQPage` : autorisé depuis le 15/12/2026 (convention « pas de FAQPage » levée par
+Olivier, voir § 3 quater). Le gabarit de l'article hebdo ne le pose pas encore : les articles
+gardent leur commentaire « PAS de schéma FAQPage » tant que le skill n'est pas mis à jour.
 
 ---
 
@@ -232,6 +259,7 @@ Pas de schéma `FAQPage` (convention du site).
 | `python3 tools/check-site.py` | contrôles avant déploiement (voir ci-dessous) |
 | `python3 tools/apply-fixes.py` | réinjecte les correctifs dans les pages Astro (menu déroulant, section `#preuve`, retouches de texte) |
 | `python3 tools/build-preuve-hebdo.py` | régénère la section « preuve hebdomadaire » de l'accueil depuis le journal |
+| `python3 tools/build-faq.py` | FAQ des pages et schéma `FAQPage` tiré de la FAQ visible (`--check` pour contrôler) |
 | `python3 tools/apply-fixes.py --check` | vérifie sans rien modifier |
 | `python3 tools/apply-fixes.py --remove` | retire les correctifs (après portage dans Astro) |
 | `sh tools/install-hooks.sh` | (ré)installe le garde-fou `pre-push` |

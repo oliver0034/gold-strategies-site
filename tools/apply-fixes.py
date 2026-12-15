@@ -430,6 +430,8 @@ def main():
             missing.append((pathlib.Path("trading-crypto/index.html"), "contenu long (build-guide-trading-crypto.py)"))
         if subprocess.run([sys.executable, str(ROOT / "tools" / "build-guide-trading-indices.py"), "--check"]).returncode:
             missing.append((pathlib.Path("trading-indices/index.html"), "contenu long (build-guide-trading-indices.py)"))
+        if subprocess.run([sys.executable, str(ROOT / "tools" / "build-faq.py"), "--check"]).returncode:
+            missing.append((pathlib.Path("."), "FAQ ajoutées et schémas FAQPage (build-faq.py)"))
         for p in pages:
             s = p.read_text(encoding="utf-8")
             if not (CSS_RE.search(s) and JS_RE.search(s)):
@@ -463,6 +465,10 @@ def main():
     subprocess.run([sys.executable, str(ROOT / "tools" / "build-guide-prop-firm.py")])
     subprocess.run([sys.executable, str(ROOT / "tools" / "build-guide-trading-crypto.py")])
     subprocess.run([sys.executable, str(ROOT / "tools" / "build-guide-trading-indices.py")])
+    # FAQ posées par-dessus le build + schéma FAQPage tiré des FAQ visibles : après les
+    # build-guide-* (qui réécrivent le contenu, FAQ comprises).
+    if subprocess.run([sys.executable, str(ROOT / "tools" / "build-faq.py")]).returncode:
+        print("⚠ build-faq.py signale une alerte : lire sa sortie ci-dessus")
 
     touched = [p for p in pages if apply(p)]
     for p in touched:
