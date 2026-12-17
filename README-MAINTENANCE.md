@@ -260,6 +260,7 @@ gardent leur commentaire « PAS de schéma FAQPage » tant que le skill n'est pa
 | `python3 tools/apply-fixes.py` | réinjecte les correctifs dans les pages Astro (menu déroulant, section `#preuve`, retouches de texte) |
 | `python3 tools/build-preuve-hebdo.py` | régénère la section « preuve hebdomadaire » de l'accueil depuis le journal |
 | `python3 tools/build-faq.py` | FAQ des pages et schéma `FAQPage` tiré de la FAQ visible (`--check` pour contrôler) |
+| `python3 tools/offre-noel.py [--retirer\|--check]` | offre de Noël 2026 (690 € jusqu'au 31/12) : section accueil + /formation/, og:image, prix de /formation/ ; à retirer le 01/01/2027 puis `build-faq.py` |
 | `python3 tools/apply-fixes.py --check` | vérifie sans rien modifier |
 | `python3 tools/apply-fixes.py --remove` | retire les correctifs (après portage dans Astro) |
 | `sh tools/install-hooks.sh` | (ré)installe le garde-fou `pre-push` |
