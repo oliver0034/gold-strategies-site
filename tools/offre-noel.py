@@ -4,7 +4,9 @@
 Pose ou retire, de façon réversible :
   - une section « Offre de Noël » (texte HTML lisible sans JavaScript) sur l'accueil et /formation/ ;
   - l'image de partage (og:image) de ces deux pages : img/offre-noel-2026/og.jpg ;
-  - le prix de /formation/ (titre, étiquette de prix, schéma Course) : 690 € pendant l'offre, 999 € ensuite.
+  - le prix de /formation/ (titre, étiquette de prix, schéma Course) : 690 € pendant l'offre, 999 € ensuite ;
+  - la carte « Formation complète » de /application/ : 690 € pendant l'offre, 999 € ensuite (l'app passe
+    elle-même à 999 € le 01/01/2027, branche prix-formation-999 du dépôt de l'app).
 
 Pas de prix barré : l'app vend la formation à 690 € depuis le 23/10/2026, une réduction annoncée
 « au lieu de 999 € » serait trompeuse (art. L112-1-1 du Code de la consommation).
@@ -71,14 +73,19 @@ def section(page):
 SECTIONS = [("index.html", '<section class="gs-video"', "accueil"),
             ("formation/index.html", '<section class="sec">', "formation")]
 
-# Remplacements réversibles du prix de /formation/ : (avant, pendant l'offre)
-PRIX = [
+# Remplacements réversibles du prix : {fichier: [(après l'offre, pendant l'offre)]}
+PRIX_FORMATION = [
     ('<h2 class="h2">999 €, <span class="sh">', '<h2 class="h2">690 € jusqu’au 31 décembre, <span class="sh">'),
     ('<div class="price-tag">999 € <span>Paiement unique</span></div>',
      '<div class="price-tag">690 € <span>Paiement unique · offre de Noël jusqu’au 31 décembre, 999 € ensuite</span></div>'),
     ('"offers":{"@type":"Offer","price":"999","priceCurrency":"EUR",',
      '"offers":{"@type":"Offer","price":"690","priceCurrency":"EUR","priceValidUntil":"2026-12-31",'),
 ]
+PRIX = {
+    "formation/index.html": PRIX_FORMATION,
+    "application/index.html": [('<p class="price">999 € <small>paiement unique</small></p>',
+                                '<p class="price">690 € <small>paiement unique</small></p>')],
+}
 
 
 def poser():
@@ -91,12 +98,15 @@ def poser():
             t = t.replace(ancre, section(page) + ancre, 1)
         if OG_AVANT in t:
             t = t.replace(OG_AVANT, OG_OFFRE, 1)
-        if f.startswith("formation/"):
-            for avant, offre in PRIX:
-                if avant in t:
-                    t = t.replace(avant, offre, 1)
         p.write_text(t, encoding="utf-8")
-    print("✓ offre de Noël posée (accueil + /formation/)")
+    for f, paires in PRIX.items():
+        p = ROOT / f
+        t = p.read_text(encoding="utf-8")
+        for avant, offre in paires:
+            if avant in t:
+                t = t.replace(avant, offre, 1)
+        p.write_text(t, encoding="utf-8")
+    print("✓ offre de Noël posée (accueil + /formation/ + carte de /application/)")
 
 
 def retirer():
@@ -107,11 +117,14 @@ def retirer():
             a, b = t.index(START), t.index(END) + len(END)
             t = t[:a] + t[b:]
         t = t.replace(OG_OFFRE, OG_AVANT)
-        if f.startswith("formation/"):
-            for avant, offre in PRIX:
-                t = t.replace(offre, avant)
         p.write_text(t, encoding="utf-8")
-    print("✓ offre de Noël retirée (accueil + /formation/)")
+    for f, paires in PRIX.items():
+        p = ROOT / f
+        t = p.read_text(encoding="utf-8")
+        for avant, offre in paires:
+            t = t.replace(offre, avant)
+        p.write_text(t, encoding="utf-8")
+    print("✓ offre de Noël retirée (accueil + /formation/ + carte de /application/ à 999 €)")
 
 
 def etat():
@@ -120,9 +133,10 @@ def etat():
         t = (ROOT / f).read_text(encoding="utf-8")
         pose += [START in t, OG_OFFRE in t]
         retire += [START not in t, OG_AVANT in t]
-        if f.startswith("formation/"):
-            pose += [o in t for _a, o in PRIX]
-            retire += [a in t for a, _o in PRIX]
+    for f, paires in PRIX.items():
+        t = (ROOT / f).read_text(encoding="utf-8")
+        pose += [o in t for _a, o in paires]
+        retire += [a in t for a, _o in paires]
     return all(pose), all(retire)
 
 
